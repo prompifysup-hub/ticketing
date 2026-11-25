@@ -8,8 +8,8 @@ import { useTable } from '@/lib/data';
 import type { TicketField } from '@/types';
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2, X } from 'lucide-react';
 
-const inputClass = 'w-full bg-gray-700 rounded-lg px-4 py-2.5 text-gray-100';
-const labelClass = 'block text-sm font-medium text-gray-400 mb-2';
+const inputClass = 'w-full bg-muted rounded-lg px-4 py-2.5 text-foreground';
+const labelClass = 'block text-sm font-medium text-muted-foreground mb-2';
 
 type Draft = { label: string; field_type: TicketField['field_type']; options: string };
 const emptyDraft: Draft = { label: '', field_type: 'text', options: '' };
@@ -80,18 +80,18 @@ export function Settings() {
         <Card>
           <CardHeader>
             <CardTitle>Ticket fields</CardTitle>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Add your own fields, like an order number or a product. They appear when creating a ticket and on every ticket page.
             </p>
           </CardHeader>
           <CardContent>
-            {sorted.length === 0 && !fields.loading && <p className="text-sm text-gray-400">No custom fields yet.</p>}
+            {sorted.length === 0 && !fields.loading && <p className="text-sm text-muted-foreground">No custom fields yet.</p>}
             <div className="space-y-2">
               {sorted.map((field, index) => (
-                <div key={field.id} className="flex items-center justify-between bg-gray-750 rounded-lg px-4 py-3 border border-gray-700">
+                <div key={field.id} className="flex items-center justify-between bg-muted/60 rounded-lg px-4 py-3 border border-border">
                   <div className="min-w-0">
                     <div className="font-medium">{field.label}</div>
-                    <div className="text-sm text-gray-400">
+                    <div className="text-sm text-muted-foreground">
                       {FIELD_TYPES.find((t) => t.value === field.field_type)?.label}
                       {field.field_type === 'select' && field.options?.length ? `: ${field.options.join(', ')}` : ''}
                     </div>
@@ -114,7 +114,7 @@ export function Settings() {
               ))}
             </div>
 
-            <form onSubmit={save} className="mt-6 pt-6 border-t border-gray-700 space-y-4">
+            <form onSubmit={save} className="mt-6 pt-6 border-t border-border space-y-4">
               <h4 className="font-medium">{editingId ? 'Edit field' : 'Add a field'}</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -150,7 +150,7 @@ export function Settings() {
                   />
                 </div>
               )}
-              {error && <p className="text-sm text-red-400">{error}</p>}
+              {error && <p className="text-sm text-destructive">{error}</p>}
               <div className="flex items-center space-x-2">
                 <Button type="submit" className="flex items-center">
                   <Plus className="w-4 h-4 mr-2" />

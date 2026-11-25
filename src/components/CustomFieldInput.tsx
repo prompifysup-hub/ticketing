@@ -7,7 +7,7 @@ export const FIELD_TYPES: { value: TicketField['field_type']; label: string }[] 
   { value: 'select', label: 'Dropdown' },
 ];
 
-const inputClass = 'w-full bg-gray-700 rounded-lg px-4 py-2.5 text-gray-100';
+const inputClass = 'w-full bg-muted rounded-lg px-4 py-2.5 text-foreground';
 
 /** Fields ordered as set in Settings. */
 export const sortFields = (fields: TicketField[]) =>

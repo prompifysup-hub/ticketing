@@ -8,7 +8,7 @@ interface CardProps {
 
 export function Card({ children, className }: CardProps) {
   return (
-    <div className={cn('bg-gray-800 rounded-lg p-4', className)}>
+    <div className={cn('bg-card rounded-lg p-4 shadow-card', className)}>
       {children}
     </div>
   );

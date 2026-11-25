@@ -12,7 +12,7 @@ interface TicketListProps {
 
 export function TicketList({ tickets, replyCounts = {}, emptyText = 'No tickets yet.' }: TicketListProps) {
   if (tickets.length === 0) {
-    return <p className="text-gray-400 text-sm">{emptyText}</p>;
+    return <p className="text-muted-foreground text-sm">{emptyText}</p>;
   }
 
   return (
@@ -23,13 +23,13 @@ export function TicketList({ tickets, replyCounts = {}, emptyText = 'No tickets 
           <Link
             key={ticket.id}
             to={`/tickets/${ticket.id}`}
-            className="block bg-gray-800 rounded-lg p-4 hover:bg-gray-750 transition-colors"
+            className="block bg-card rounded-lg p-4 hover:bg-muted/60 transition-colors"
           >
             <div className="flex items-start justify-between">
               <div className="min-w-0">
                 <h3 className="text-lg font-semibold">{ticket.subject}</h3>
                 {ticket.description && (
-                  <p className="text-gray-400 mt-1 line-clamp-2">{ticket.description}</p>
+                  <p className="text-muted-foreground mt-1 line-clamp-2">{ticket.description}</p>
                 )}
               </div>
               <div className="flex items-center space-x-2 shrink-0 ml-4">
@@ -42,7 +42,7 @@ export function TicketList({ tickets, replyCounts = {}, emptyText = 'No tickets 
               </div>
             </div>
 
-            <div className="flex items-center space-x-4 mt-4 text-sm text-gray-400">
+            <div className="flex items-center space-x-4 mt-4 text-sm text-muted-foreground">
               <div className="flex items-center">
                 <Clock className="w-4 h-4 mr-1" />
                 {ticket.created_at ? new Date(ticket.created_at).toLocaleDateString() : ''}

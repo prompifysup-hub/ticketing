@@ -7,9 +7,11 @@ import {
   Settings as SettingsIcon,
   PlusCircle,
   ChevronDown,
+  Globe,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { APP_NAME, CURRENT_USER } from '@/lib/helpdesk';
+import { HAS_CUSTOMER_PORTAL } from '@/prompify-settings';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -44,6 +46,8 @@ const navigation: NavItem[] = [
     href: '/settings',
     icon: SettingsIcon
   },
+  // The public support pages, when "Who uses it?" includes customers (src/prompify-settings.ts).
+  ...(HAS_CUSTOMER_PORTAL ? [{ name: 'Customer portal', href: '/support', icon: Globe }] : []),
 ];
 
 export function Layout({ children }: LayoutProps) {
@@ -60,14 +64,14 @@ export function Layout({ children }: LayoutProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-gray-100">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
-      <header className="fixed top-0 w-full bg-gray-800 border-b-1 border-gray-700 z-50">
+      <header className="fixed top-0 w-full bg-card border-b-1 border-border z-50">
         <div className="container mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <button
               onClick={() => setIsSidebarOpen(prev => !prev)}
-              className="p-1.5 hover:bg-gray-700 rounded-lg"
+              className="p-1.5 hover:bg-muted rounded-lg"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -75,21 +79,21 @@ export function Layout({ children }: LayoutProps) {
           </div>
 
           <div className="flex items-center space-x-3">
-            <button className="p-1.5 hover:bg-gray-700 rounded-lg relative">
+            <button className="p-1.5 hover:bg-muted rounded-lg relative">
               <Bell className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+              <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full"></span>
             </button>
             <div className="relative group">
-              <button className="flex items-center space-x-2 p-1.5 hover:bg-gray-700 rounded-lg">
-                <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+              <button className="flex items-center space-x-2 p-1.5 hover:bg-muted rounded-lg">
+                <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center">
                   {CURRENT_USER.initials}
                 </div>
                 <span className="text-sm">{CURRENT_USER.name}</span>
                 <ChevronDown className="w-4 h-4" />
               </button>
               <div className="absolute right-0 pt-2 w-48 hidden group-hover:block">
-                <div className="bg-gray-800 rounded-lg shadow-lg py-1">
-                  <Link to="/settings" className="flex items-center px-4 py-2 text-sm hover:bg-gray-700">
+                <div className="bg-card rounded-lg shadow-lg py-1">
+                  <Link to="/settings" className="flex items-center px-4 py-2 text-sm hover:bg-muted">
                     <SettingsIcon className="w-4 h-4 mr-2" />
                     Settings
                   </Link>
@@ -101,7 +105,7 @@ export function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Sidebar */}
-      <aside className={`fixed left-0 top-14 h-[calc(100vh-3.5rem)] bg-gray-800 border-r-1 border-gray-700 transition-all duration-300 ${
+      <aside className={`fixed left-0 top-14 h-[calc(100vh-3.5rem)] bg-card border-r-1 border-border transition-all duration-300 ${
         isSidebarOpen ? 'w-64' : 'w-16'
       }`}>
         <nav className="p-3 h-full flex flex-col">
@@ -117,7 +121,7 @@ export function Layout({ children }: LayoutProps) {
                     <button
                       onClick={() => toggleExpanded(item.name)}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                        isExpanded ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                        isExpanded ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                       }`}
                     >
                       <div className="flex items-center">
@@ -138,8 +142,8 @@ export function Layout({ children }: LayoutProps) {
                             to={child.href}
                             className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                               location.pathname === child.href
-                                ? 'bg-gray-700 text-white'
-                                : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                                ? 'bg-primary/15 text-primary'
+                                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                             }`}
                           >
                             {child.icon && <child.icon className="w-4 h-4" />}
@@ -158,8 +162,8 @@ export function Layout({ children }: LayoutProps) {
                   to={item.href!}
                   className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-gray-700 text-white'
-                      : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                      ? 'bg-primary/15 text-primary'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -171,11 +175,11 @@ export function Layout({ children }: LayoutProps) {
 
           {/* User Status */}
           {isSidebarOpen && (
-            <div className="border-t border-gray-700 pt-3 mt-3">
+            <div className="border-t border-border pt-3 mt-3">
               <div className="px-3 py-2">
                 <div className="flex items-center space-x-2">
-                  <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                  <span className="text-sm text-gray-400">Online</span>
+                  <div className="w-2 h-2 bg-success rounded-full"></div>
+                  <span className="text-sm text-muted-foreground">Online</span>
                 </div>
               </div>
             </div>

@@ -65,8 +65,8 @@ export function TicketDetails() {
       <Layout>
         <div className="space-y-6">
           <DataNotice error={tickets.error} />
-          <p className="text-gray-400">{tickets.loading ? 'Loading…' : 'Ticket not found.'}</p>
-          <Link to="/tickets" className="text-blue-400 text-sm">Back to tickets</Link>
+          <p className="text-muted-foreground">{tickets.loading ? 'Loading…' : 'Ticket not found.'}</p>
+          <Link to="/tickets" className="text-primary text-sm">Back to tickets</Link>
         </div>
       </Layout>
     );
@@ -92,7 +92,7 @@ export function TicketDetails() {
   return (
     <Layout>
       <div className="space-y-6">
-        <Link to="/tickets" className="inline-flex items-center text-sm text-gray-400 hover:text-white">
+        <Link to="/tickets" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="w-4 h-4 mr-1" />
           All tickets
         </Link>
@@ -100,7 +100,7 @@ export function TicketDetails() {
         <div className="flex justify-between items-start gap-4">
           <div>
             <h1 className="text-2xl font-bold">{ticket.subject}</h1>
-            <p className="text-gray-400">
+            <p className="text-muted-foreground">
               Ticket #{ticketNumber(ticket.id)} · Created on {formatDate(ticket.created_at)}
               {ticket.department && <> · {ticket.department}</>}
               {ticket.requester_email && <> · {ticket.requester_email}</>}
@@ -118,7 +118,7 @@ export function TicketDetails() {
 
         <div className="flex flex-wrap items-center gap-3">
           <select
-            className="bg-gray-700 rounded-lg px-3 py-2 text-sm"
+            className="bg-muted rounded-lg px-3 py-2 text-sm"
             value={ticket.status}
             onChange={(e) => tickets.update(id, { status: e.target.value })}
           >
@@ -127,7 +127,7 @@ export function TicketDetails() {
             ))}
           </select>
           <select
-            className="bg-gray-700 rounded-lg px-3 py-2 text-sm"
+            className="bg-muted rounded-lg px-3 py-2 text-sm"
             value={ticket.priority}
             onChange={(e) => tickets.update(id, { priority: e.target.value })}
           >
@@ -154,7 +154,7 @@ export function TicketDetails() {
                   };
                   return (
                     <div key={field.id}>
-                      <label className="block text-sm font-medium text-gray-400 mb-2">{field.label}</label>
+                      <label className="block text-sm font-medium text-muted-foreground mb-2">{field.label}</label>
                       <CustomFieldInput
                         field={field}
                         value={value}
@@ -180,7 +180,7 @@ export function TicketDetails() {
                 <div key={m.id} className="flex items-start space-x-4">
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-                      m.staff ? 'bg-green-600' : 'bg-blue-500'
+                      m.staff ? 'bg-primary text-primary-foreground' : 'bg-accent text-accent-foreground'
                     }`}
                   >
                     {initials(m.author)}
@@ -190,9 +190,9 @@ export function TicketDetails() {
                       <div>
                         <h3 className="font-medium">
                           {m.author}
-                          {m.staff && <span className="ml-2 text-xs text-green-400">Staff</span>}
+                          {m.staff && <span className="ml-2 text-xs text-success">Staff</span>}
                         </h3>
-                        <p className="text-sm text-gray-400">{timeAgo(m.at)}</p>
+                        <p className="text-sm text-muted-foreground">{timeAgo(m.at)}</p>
                       </div>
                     </div>
                     <p className="mt-2 whitespace-pre-wrap">{m.body}</p>
@@ -210,7 +210,7 @@ export function TicketDetails() {
                 rows={4}
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
-                className="w-full bg-gray-700 rounded-lg px-4 py-2.5 text-gray-100 placeholder-gray-400"
+                className="w-full bg-muted rounded-lg px-4 py-2.5 text-foreground placeholder-muted-foreground"
                 placeholder="Type your reply..."
               />
               <div className="flex justify-end items-center">

@@ -16,19 +16,19 @@ export const PRIORITIES = ['low', 'medium', 'high'];
 export const DEPARTMENTS = ['Technical Support', 'Billing', 'General Inquiry'];
 
 const STATUS_CLASSES: Record<string, string> = {
-  open: 'bg-green-500/20 text-green-400',
-  pending: 'bg-yellow-500/20 text-yellow-400',
-  closed: 'bg-red-500/20 text-red-400',
+  open: 'bg-success/15 text-success',
+  pending: 'bg-warning/15 text-warning',
+  closed: 'bg-destructive/15 text-destructive',
 };
 
 const PRIORITY_CLASSES: Record<string, string> = {
-  low: 'bg-gray-700 text-gray-300',
-  medium: 'bg-blue-500/20 text-blue-400',
-  high: 'bg-orange-500/20 text-orange-400',
+  low: 'bg-muted text-foreground/80',
+  medium: 'bg-primary/15 text-primary',
+  high: 'bg-accent/15 text-accent',
 };
 
-export const statusClass = (status: string) => STATUS_CLASSES[status] ?? 'bg-gray-700 text-gray-300';
-export const priorityClass = (priority: string) => PRIORITY_CLASSES[priority] ?? 'bg-gray-700 text-gray-300';
+export const statusClass = (status: string) => STATUS_CLASSES[status] ?? 'bg-muted text-foreground/80';
+export const priorityClass = (priority: string) => PRIORITY_CLASSES[priority] ?? 'bg-muted text-foreground/80';
 
 export const initials = (name: string) =>
   name

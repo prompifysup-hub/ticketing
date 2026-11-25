@@ -4,7 +4,7 @@ import { AlertTriangle } from 'lucide-react';
 export function DataNotice({ error }: { error: string | null }) {
   if (!error) return null;
   return (
-    <div className="flex items-center space-x-2 bg-yellow-500/10 text-yellow-400 rounded-lg px-4 py-3 text-sm">
+    <div className="flex items-center space-x-2 bg-warning/10 text-warning rounded-lg px-4 py-3 text-sm">
       <AlertTriangle className="w-4 h-4 shrink-0" />
       <span>{error}</span>
     </div>

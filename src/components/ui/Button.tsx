@@ -18,9 +18,9 @@ export function Button({
       className={cn(
         'rounded-lg font-medium transition-colors',
         {
-          'bg-blue-600 hover:bg-blue-700 text-white': variant === 'primary',
-          'bg-gray-700 hover:bg-gray-600 text-gray-100': variant === 'secondary',
-          'bg-red-600 hover:bg-red-700 text-white': variant === 'danger',
+          'bg-primary hover:bg-primary/90 text-primary-foreground': variant === 'primary',
+          'bg-muted hover:bg-muted/70 text-foreground': variant === 'secondary',
+          'bg-destructive hover:bg-destructive/90 text-destructive-foreground': variant === 'danger',
           'px-3 py-1.5 text-sm': size === 'sm',
           'px-4 py-2': size === 'md',
           'px-6 py-3 text-lg': size === 'lg',

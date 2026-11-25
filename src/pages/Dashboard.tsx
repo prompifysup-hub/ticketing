@@ -52,12 +52,12 @@ export function Dashboard({ status }: { status?: string }) {
           <CardHeader className="flex items-center justify-between gap-4">
             <CardTitle>{tickets.loading ? 'Loading…' : `${visible.length} tickets`}</CardTitle>
             <div className="relative w-full max-w-xs">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full bg-gray-700 rounded-lg pl-9 pr-4 py-2 text-sm text-gray-100 placeholder-gray-400"
+                className="w-full bg-muted rounded-lg pl-9 pr-4 py-2 text-sm text-foreground placeholder-muted-foreground"
                 placeholder="Search tickets…"
               />
             </div>

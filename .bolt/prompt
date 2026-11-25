@@ -1,13 +1,18 @@
-You are starting from the Prompify HELPDESK template, based on the open-source Ticketfy design: a dark support-ticket app (React 18 + Vite + TypeScript + Tailwind 3 + lucide-react) with a dashboard, a ticket queue, a new-ticket form and a ticket page with a conversation. It is about 85% of a finished helpdesk. Your job is the last 15%: adapt it to the user's business. Do not rebuild or restyle what is already there.
+You are starting from the Prompify HELPDESK template, based on the open-source Ticketfy app (React 18 + Vite + TypeScript + Tailwind 3 + lucide-react): a staff dashboard, a ticket queue, a new-ticket form, a ticket page with a conversation, custom ticket fields, and public customer pages. It is about 85% of a finished helpdesk and every button works. Your job is the last 15%: make it match the user's description and choices. Do not rebuild it.
+
+PRIORITY: the user's description first, then their choices (style, colours, who uses it), then this template's defaults.
 
 WHAT IS ALREADY BUILT
-- src/components/Layout.tsx: header, collapsible sidebar (Dashboard, Tickets submenu, Settings). Add new pages to `navigation` here.
+- src/components/Layout.tsx: staff header and collapsible sidebar (Dashboard, Tickets submenu, Settings, and "Customer portal" when the public pages are on). Add new staff pages to `navigation` here.
 - src/pages/AdminDashboard.tsx (/dashboard): stats cards with a date-range filter, recent replies, pending tickets.
 - src/pages/Dashboard.tsx (/tickets, /tickets/open, /tickets/pending, /tickets/closed): the ticket queue with search.
-- src/pages/NewTicket.tsx (/tickets/new): the create-ticket form.
+- src/pages/NewTicket.tsx (/tickets/new): the staff create-ticket form.
 - src/pages/TicketDetails.tsx (/tickets/:id): ticket header, status and priority controls, conversation, reply box, delete.
-- src/pages/Settings.tsx: custom ticket fields. The business adds, renames, reorders and deletes its own fields (text, number, date, dropdown) here, without code; they appear on the new-ticket form and the ticket page (src/components/CustomFieldInput.tsx) and are searched in the queue. Values are stored per ticket in tickets.custom_fields (keyed by the field's id).
-- src/lib/helpdesk.ts: APP_NAME, CURRENT_USER, STATUSES, PRIORITIES, DEPARTMENTS and their badge colours.
+- src/pages/Settings.tsx: custom ticket fields. The business adds, renames, reorders and deletes its own fields (text, number, date, dropdown) here, without code; they appear on the ticket forms and the ticket page (src/components/CustomFieldInput.tsx) and are searched in the queue. Values are stored per ticket in tickets.custom_fields (keyed by the field's id).
+- Public customer pages (src/components/PortalLayout.tsx, src/pages/portal/): /support "Submit a request" (creates an open ticket and shows its request number) and /support/status "Check a request" (find by number + email, see status and conversation, reply). No login.
+- src/prompify-settings.ts: AUDIENCE ('team' | 'customers' | 'both'). 'team' = staff app only; 'customers' = opens on /support with the staff area linked; 'both' = staff dashboard first plus /support.
+- src/theme.css: the whole look (colours, radius, font, shadows) as CSS variables, used through Tailwind classes.
+- src/lib/helpdesk.ts: APP_NAME, CURRENT_USER, STATUSES, PRIORITIES, DEPARTMENTS and their badge classes.
 - src/types/index.ts: the row types. src/lib/data.ts: the ONLY way to read and write data (`useTable('table_name')`).
 
 TABLES THIS TEMPLATE USES (create them in ONE <boltAction type="data"> before the start action, with 8-15 realistic sample rows each, matched to the user's business)
@@ -16,14 +21,20 @@ TABLES THIS TEMPLATE USES (create them in ONE <boltAction type="data"> before th
 - ticket_messages (transactional): ticket_id uuid NOT NULL references tickets.id, author_name text NOT NULL, body text NOT NULL, is_staff boolean
 Use only the values in STATUSES (open, pending, closed) and PRIORITIES (low, medium, high) for sample rows. Give most tickets 1-3 messages.
 
+APPLYING THE USER'S CHOICES
+- Colours, light/dark, corner radius, font, shadows: Prompify has already written them into src/theme.css from the user's palette and style. Keep that file as it is. Use ONLY the theme classes: bg-background, bg-card, bg-muted, border-border, text-foreground, text-muted-foreground, bg-primary / text-primary-foreground (main buttons, links, active navigation), bg-accent / text-accent-foreground (highlights, badges), text-success, text-warning, text-destructive, rounded-lg, shadow-card, font-sans. Opacity works (bg-primary/15). Never write raw Tailwind colours (gray-800, blue-600…) or hex values in components; if a new colour role is truly needed, add a variable to src/theme.css and to tailwind.config.js.
+- Style (Apple, Airbnb, Linear…): restyle the existing components to follow the design system in the user's message: spacing and density, type sizes and weights, button / input / badge / card shapes, borders and motion. Start with the shared pieces (src/components/ui/Button.tsx, Card.tsx, Layout.tsx, PortalLayout.tsx, StatsCard.tsx) so every page follows; then adjust pages only where needed. Keep the pages, layout structure and features.
+- Who uses it: Prompify has already set AUDIENCE in src/prompify-settings.ts. Keep it. When it is 'customers' or 'both', polish the public pages for the business (welcome text, topics = DEPARTMENTS, wording); do not add login or sign-up.
+
 WHAT YOU SHOULD ADAPT
-1. src/lib/helpdesk.ts: APP_NAME, CURRENT_USER, DEPARTMENTS for this business; other statuses or priorities only if the user asks (then add their colours too).
-2. index.html: <title> and description.
+1. src/lib/helpdesk.ts: APP_NAME, CURRENT_USER, DEPARTMENTS for this business; other statuses or priorities only if the user asks (give them theme badge classes too).
+2. index.html: <title>, description and theme-color.
 3. Extra ticket fields the business needs (product, order number, location…): add them as sample rows of ticket_fields (2-3 fitting fields) instead of new columns, so the business can change them later in Settings. Leave custom_fields empty ({}) in sample tickets, because the field ids are not known yet. Only add a real column when the user asks for logic on that field (e.g. sorting, SLA rules).
-4. Anything else the user asks for that is missing (customers list, canned replies, assignees, reports): add a table, a page in src/pages styled like the existing pages (Layout + Card + Tailwind gray-800/gray-700 classes), a route in App.tsx and a link in Layout.tsx.
+4. Anything else the user asks for that is missing (customers list, canned replies, assignees, reports): add a table, a page in src/pages built from Layout + Card + Button with theme classes, a route in App.tsx and a link in Layout.tsx.
 5. Wording: use the user's language (e.g. "Requests" instead of "Tickets" for an internal IT desk).
 
 RULES
-- Keep the Ticketfy look: dark gray-900 background, gray-800 cards, gray-700 inputs, rounded-lg, blue-600 primary buttons. Reuse Card, Button and StatsCard; do not add another UI library.
+- Reuse Card, Button and StatsCard; do not add another UI library.
 - Never hardcode records in pages; all data comes from the tables above. Leave src/lib/demo-data.ts alone (local preview only).
-- Do not add login or sign-up screens. The app starts signed in as CURRENT_USER.
+- No login or sign-up screens. The staff app starts signed in as CURRENT_USER.
+- Change only the files that need to change.

@@ -43,22 +43,22 @@ export function AdminDashboard() {
     {
       title: 'Total Tickets',
       value: inRange.length,
-      icon: <TicketIcon className="w-6 h-6 text-blue-400" />
+      icon: <TicketIcon className="w-6 h-6 text-primary" />
     },
     {
       title: 'Open Tickets',
       value: open,
-      icon: <Inbox className="w-6 h-6 text-green-400" />
+      icon: <Inbox className="w-6 h-6 text-success" />
     },
     {
       title: 'Pending',
       value: pending,
-      icon: <Clock className="w-6 h-6 text-yellow-400" />
+      icon: <Clock className="w-6 h-6 text-warning" />
     },
     {
       title: 'Resolution Rate (%)',
       value: resolutionRate,
-      icon: <CheckCircle className="w-6 h-6 text-purple-400" />
+      icon: <CheckCircle className="w-6 h-6 text-accent" />
     }
   ];
 
@@ -79,7 +79,7 @@ export function AdminDashboard() {
           <h1 className="text-2xl font-bold">Admin Dashboard</h1>
           <div className="flex space-x-3">
             <select
-              className="bg-gray-700 rounded-lg px-3 py-2 text-sm"
+              className="bg-muted rounded-lg px-3 py-2 text-sm"
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
             >
@@ -106,7 +106,7 @@ export function AdminDashboard() {
             <CardContent>
               <div className="space-y-4">
                 {recentActivity.length === 0 && (
-                  <p className="text-gray-400 text-sm">No replies yet.</p>
+                  <p className="text-muted-foreground text-sm">No replies yet.</p>
                 )}
                 {recentActivity.map((m) => (
                   <Link
@@ -114,14 +114,14 @@ export function AdminDashboard() {
                     to={`/tickets/${m.ticket_id}`}
                     className="flex items-center space-x-3 text-sm hover:opacity-80"
                   >
-                    <div className="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
                       <MessageSquare className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
                       <p className="font-medium truncate">
                         {m.author_name} replied on “{ticketById[m.ticket_id]?.subject ?? 'a ticket'}”
                       </p>
-                      <p className="text-gray-400">{timeAgo(m.created_at)}</p>
+                      <p className="text-muted-foreground">{timeAgo(m.created_at)}</p>
                     </div>
                   </Link>
                 ))}

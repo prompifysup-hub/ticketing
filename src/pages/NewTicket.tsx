@@ -8,8 +8,8 @@ import { DEPARTMENTS, PRIORITIES } from '@/lib/helpdesk';
 import type { Ticket, TicketField } from '@/types';
 import { CustomFieldInput, sortFields } from '@/components/CustomFieldInput';
 
-const inputClass = 'w-full bg-gray-700 rounded-lg px-4 py-2.5 text-gray-100';
-const labelClass = 'block text-sm font-medium text-gray-400 mb-2';
+const inputClass = 'w-full bg-muted rounded-lg px-4 py-2.5 text-foreground';
+const labelClass = 'block text-sm font-medium text-muted-foreground mb-2';
 
 export function NewTicket() {
   const navigate = useNavigate();
@@ -146,7 +146,7 @@ export function NewTicket() {
                 </div>
               )}
 
-              {error && <p className="text-sm text-red-400">{error}</p>}
+              {error && <p className="text-sm text-destructive">{error}</p>}
 
               <Button className="w-full" type="submit" disabled={saving}>
                 {saving ? 'Submitting…' : 'Submit Ticket'}
