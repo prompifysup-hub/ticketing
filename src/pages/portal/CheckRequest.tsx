@@ -4,17 +4,20 @@ import { Send } from 'lucide-react';
 import { PortalLayout } from '@/components/PortalLayout';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Field, Input, Textarea } from '@/components/ui/FormControls';
 import { DataNotice } from '@/components/DataNotice';
 import { useTable } from '@/lib/data';
-import { formatDate, initials, statusClass, ticketNumber, timeAgo } from '@/lib/helpdesk';
+import { formatDate, initials, statusClass, statusLabel, ticketNumber, timeAgo } from '@/lib/helpdesk';
+import { STATUS } from '@/config/app';
+import { TEXT } from '@/config/text';
 import type { Message, Ticket } from '@/types';
 
-const inputClass = 'w-full bg-muted rounded-lg px-4 py-2.5 text-foreground placeholder-muted-foreground';
-const labelClass = 'block text-sm font-medium text-muted-foreground mb-2';
+const text = TEXT.portal.check;
 
 /**
  * Public page: a customer finds their request by number + email, sees its status and the
- * conversation, and replies. A reply re-opens a request that was waiting on the customer.
+ * conversation, and replies. Rule: a customer reply re-opens a pending or closed request.
  */
 export function CheckRequest() {
   const [params] = useSearchParams();
@@ -50,12 +53,12 @@ export function CheckRequest() {
     try {
       await messages.create({
         ticket_id: ticket.id,
-        author_name: ticket.requester_name || ticket.requester_email || 'Customer',
+        author_name: ticket.requester_name || ticket.requester_email || text.anonymous,
         body: reply.trim(),
         is_staff: false,
       });
       setReply('');
-      if (ticket.status !== 'open') await tickets.update(ticket.id, { status: 'open' });
+      if (ticket.status !== STATUS.open) await tickets.update(ticket.id, { status: STATUS.open });
     } finally {
       setSending(false);
     }
@@ -65,28 +68,24 @@ export function CheckRequest() {
     <PortalLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Check a request</h1>
-          <p className="text-muted-foreground mt-1">Enter your request number and the email you used.</p>
+          <h1 className="text-2xl font-heading">{text.title}</h1>
+          <p className="text-muted-foreground mt-1">{text.intro}</p>
         </div>
         <DataNotice error={tickets.error} />
         <Card>
           <CardContent>
             <form className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 items-end" onSubmit={find}>
-              <div>
-                <label className={labelClass}>Request number</label>
-                <input required className={inputClass} value={number} onChange={(e) => setNumber(e.target.value)} placeholder="e.g. 3F9A1C" />
-              </div>
-              <div>
-                <label className={labelClass}>Email</label>
-                <input required type="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
-              </div>
+              <Field label={text.number}>
+                <Input required value={number} onChange={(e) => setNumber(e.target.value)} placeholder={text.numberHint} />
+              </Field>
+              <Field label={text.email}>
+                <Input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </Field>
               <Button type="submit" disabled={tickets.loading}>
-                Find
+                {text.find}
               </Button>
             </form>
-            {notFound && (
-              <p className="text-sm text-destructive">No request matches that number and email.</p>
-            )}
+            {notFound && <p className="text-sm text-destructive">{text.notFound}</p>}
           </CardContent>
         </Card>
 
@@ -95,19 +94,19 @@ export function CheckRequest() {
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm text-muted-foreground">#{ticketNumber(ticket.id)} · opened {formatDate(ticket.created_at)}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {text.opened(ticketNumber(ticket.id), formatDate(ticket.created_at))}
+                  </p>
                   <h2 className="text-xl font-semibold mt-1">{ticket.subject}</h2>
                 </div>
-                <span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${statusClass(ticket.status)}`}>
-                  {ticket.status}
-                </span>
+                <Badge className={statusClass(ticket.status)}>{statusLabel(ticket.status)}</Badge>
               </div>
               {ticket.description && <p className="mt-4 whitespace-pre-wrap text-foreground/80">{ticket.description}</p>}
             </Card>
 
             <Card>
               <CardContent>
-                {thread.length === 0 && <p className="text-sm text-muted-foreground">No replies yet. Our team will answer here.</p>}
+                {thread.length === 0 && <p className="text-sm text-muted-foreground">{text.noReplies}</p>}
                 <div className="space-y-6">
                   {thread.map((m) => (
                     <div key={m.id} className="flex items-start space-x-4">
@@ -121,7 +120,7 @@ export function CheckRequest() {
                       <div className="flex-1">
                         <h3 className="font-medium">
                           {m.author_name}
-                          {m.is_staff && <span className="ml-2 text-xs text-success">Support team</span>}
+                          {m.is_staff && <span className="ml-2 text-xs text-success">{text.teamTag}</span>}
                         </h3>
                         <p className="text-sm text-muted-foreground">{timeAgo(m.created_at)}</p>
                         <p className="mt-2 whitespace-pre-wrap">{m.body}</p>
@@ -134,17 +133,11 @@ export function CheckRequest() {
 
             <Card>
               <form className="space-y-4" onSubmit={sendReply}>
-                <textarea
-                  rows={4}
-                  value={reply}
-                  onChange={(e) => setReply(e.target.value)}
-                  className={inputClass}
-                  placeholder="Write a reply to our team..."
-                />
+                <Textarea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} placeholder={text.replyHint} />
                 <div className="flex justify-end">
                   <Button size="sm" type="submit" className="flex items-center" disabled={sending || !reply.trim()}>
                     <Send className="w-4 h-4 mr-2" />
-                    {sending ? 'Sending…' : 'Send reply'}
+                    {sending ? text.sending : text.sendReply}
                   </Button>
                 </div>
               </form>

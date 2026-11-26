@@ -1,34 +1,29 @@
 /*
- * Helpdesk settings: the app name, the signed-in agent, and the allowed statuses,
- * priorities and departments with their colours. Change these to fit the business.
+ * Helpdesk helpers: badge colours and labels for statuses and priorities, dates, ticket numbers.
+ * The values themselves (lists, names, wording) are placeholders in src/config/.
  */
+import { LOCALE, PRIORITIES, STATUSES, type Choice, type Tone } from '@/config/app';
+import { TEXT } from '@/config/text';
 
-export const APP_NAME = 'Support Desk';
-
-export const CURRENT_USER = {
-  name: 'John Doe',
-  initials: 'JD',
-  email: 'john@example.com',
+/** Badge classes per colour role (theme classes only). */
+const TONE_CLASSES: Record<Tone, string> = {
+  success: 'bg-success/15 text-success',
+  warning: 'bg-warning/15 text-warning',
+  destructive: 'bg-destructive/15 text-destructive',
+  primary: 'bg-primary/15 text-primary',
+  accent: 'bg-accent/15 text-accent',
+  muted: 'bg-muted text-foreground/80',
 };
 
-export const STATUSES = ['open', 'pending', 'closed'];
-export const PRIORITIES = ['low', 'medium', 'high'];
-export const DEPARTMENTS = ['Technical Support', 'Billing', 'General Inquiry'];
+const find = (list: Choice[], value: string) => list.find((c) => c.value === value);
 
-const STATUS_CLASSES: Record<string, string> = {
-  open: 'bg-success/15 text-success',
-  pending: 'bg-warning/15 text-warning',
-  closed: 'bg-destructive/15 text-destructive',
-};
+/** Label of a stored status / priority (falls back to the stored value). */
+export const statusLabel = (value: string) => find(STATUSES, value)?.label ?? value;
+export const priorityLabel = (value: string) => find(PRIORITIES, value)?.label ?? value;
 
-const PRIORITY_CLASSES: Record<string, string> = {
-  low: 'bg-muted text-foreground/80',
-  medium: 'bg-primary/15 text-primary',
-  high: 'bg-accent/15 text-accent',
-};
-
-export const statusClass = (status: string) => STATUS_CLASSES[status] ?? 'bg-muted text-foreground/80';
-export const priorityClass = (priority: string) => PRIORITY_CLASSES[priority] ?? 'bg-muted text-foreground/80';
+/** Badge classes of a stored status / priority. */
+export const statusClass = (value: string) => TONE_CLASSES[find(STATUSES, value)?.tone ?? 'muted'];
+export const priorityClass = (value: string) => TONE_CLASSES[find(PRIORITIES, value)?.tone ?? 'muted'];
 
 export const initials = (name: string) =>
   name
@@ -41,7 +36,7 @@ export const initials = (name: string) =>
 export function timeAgo(value?: string) {
   if (!value) return '';
   const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000);
-  if (seconds < 60) return 'just now';
+  if (seconds < 60) return TEXT.time.justNow;
   const units: [number, string][] = [
     [60 * 60 * 24 * 365, 'year'],
     [60 * 60 * 24 * 30, 'month'],
@@ -51,16 +46,17 @@ export function timeAgo(value?: string) {
     [60, 'minute'],
   ];
   for (const [size, unit] of units) {
-    if (seconds >= size) {
-      const n = Math.floor(seconds / size);
-      return `${n} ${unit}${n === 1 ? '' : 's'} ago`;
-    }
+    if (seconds >= size) return TEXT.time.ago(Math.floor(seconds / size), unit);
   }
   return '';
 }
 
+/** Long date, e.g. "November 25, 2026". */
 export const formatDate = (value?: string) =>
-  value ? new Date(value).toLocaleDateString('en', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+  value ? new Date(value).toLocaleDateString(LOCALE, { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+
+/** Short date, e.g. "11/25/2026". */
+export const formatShortDate = (value?: string) => (value ? new Date(value).toLocaleDateString(LOCALE) : '');
 
 /** Number of messages per ticket id. */
 export function countByTicket(messages: { ticket_id: string }[]) {

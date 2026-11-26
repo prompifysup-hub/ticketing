@@ -16,7 +16,7 @@ export function Button({
   return (
     <button
       className={cn(
-        'rounded-lg font-medium transition-colors',
+        'rounded-[var(--radius-button,var(--radius))] font-medium transition-colors',
         {
           'bg-primary hover:bg-primary/90 text-primary-foreground': variant === 'primary',
           'bg-muted hover:bg-muted/70 text-foreground': variant === 'secondary',

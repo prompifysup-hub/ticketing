@@ -5,12 +5,12 @@ import { cn } from '@/lib/utils';
 interface StatsCardProps {
   title: string;
   value: number;
-  trend?: number;
   icon: React.ReactNode;
   className?: string;
 }
 
-export function StatsCard({ title, value, trend, icon, className }: StatsCardProps) {
+/** One number on the dashboard, with a label and an icon. */
+export function StatsCard({ title, value, icon, className }: StatsCardProps) {
   return (
     <Card className={cn('hover:bg-muted/60 transition-colors', className)}>
       <CardContent>
@@ -18,18 +18,8 @@ export function StatsCard({ title, value, trend, icon, className }: StatsCardPro
           <div>
             <p className="text-muted-foreground text-sm">{title}</p>
             <p className="text-3xl font-bold mt-1">{value}</p>
-            {trend && (
-              <p className={cn(
-                'text-sm mt-1',
-                trend > 0 ? 'text-success' : 'text-destructive'
-              )}>
-                {trend > 0 ? '+' : ''}{trend}% from last month
-              </p>
-            )}
           </div>
-          <div className="p-3 bg-muted/50 rounded-lg">
-            {icon}
-          </div>
+          <div className="p-3 bg-muted/50 rounded-lg">{icon}</div>
         </div>
       </CardContent>
     </Card>

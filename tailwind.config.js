@@ -9,6 +9,9 @@ export default {
       fontFamily: {
         sans: ['var(--font-sans)'],
       },
+      fontWeight: {
+        heading: 'var(--heading-weight, 700)',
+      },
       colors: {
         background: token('background'),
         foreground: token('foreground'),

@@ -1,25 +1,32 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Send, Trash2 } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Label, Select, Textarea } from '@/components/ui/FormControls';
 import { DataNotice } from '@/components/DataNotice';
+import { CustomFieldInput } from '@/components/CustomFieldInput';
+import { sortFields } from '@/lib/custom-fields';
 import { useTable } from '@/lib/data';
 import {
-  CURRENT_USER,
-  PRIORITIES,
-  STATUSES,
   formatDate,
   initials,
   priorityClass,
+  priorityLabel,
   statusClass,
+  statusLabel,
   ticketNumber,
   timeAgo,
 } from '@/lib/helpdesk';
+import { AGENT, PRIORITIES, STATUS, STATUSES } from '@/config/app';
+import { TEXT } from '@/config/text';
 import type { Message, Ticket, TicketField } from '@/types';
-import { CustomFieldInput, sortFields } from '@/components/CustomFieldInput';
-import { ArrowLeft, Send, Trash2 } from 'lucide-react';
 
+const text = TEXT.ticket;
+
+/** One ticket (/tickets/:id): status, priority, custom fields, the conversation, reply and delete. */
 export function TicketDetails() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
@@ -40,21 +47,17 @@ export function TicketDetails() {
     if (!reply.trim()) return;
     setSending(true);
     try {
-      await messages.create({
-        ticket_id: id,
-        author_name: CURRENT_USER.name,
-        body: reply.trim(),
-        is_staff: true,
-      });
+      await messages.create({ ticket_id: id, author_name: AGENT.name, body: reply.trim(), is_staff: true });
       setReply('');
-      if (ticket?.status === 'open') await tickets.update(id, { status: 'pending' });
+      // Rule: a staff reply moves an open ticket to pending (waiting for the customer).
+      if (ticket?.status === STATUS.open) await tickets.update(id, { status: STATUS.pending });
     } finally {
       setSending(false);
     }
   }
 
   async function deleteTicket() {
-    if (!confirm('Delete this ticket and its conversation?')) return;
+    if (!confirm(text.confirmDelete)) return;
     await Promise.all(thread.map((m) => messages.remove(m.id)));
     await tickets.remove(id);
     navigate('/tickets');
@@ -65,8 +68,10 @@ export function TicketDetails() {
       <Layout>
         <div className="space-y-6">
           <DataNotice error={tickets.error} />
-          <p className="text-muted-foreground">{tickets.loading ? 'Loading…' : 'Ticket not found.'}</p>
-          <Link to="/tickets" className="text-primary text-sm">Back to tickets</Link>
+          <p className="text-muted-foreground">{tickets.loading ? text.loading : text.notFound}</p>
+          <Link to="/tickets" className="text-primary text-sm">
+            {text.backToList}
+          </Link>
         </div>
       </Layout>
     );
@@ -75,77 +80,73 @@ export function TicketDetails() {
   const conversation = [
     {
       id: 'original',
-      author: ticket.requester_name || 'Customer',
+      author: ticket.requester_name || text.anonymousCustomer,
       staff: false,
       body: ticket.description ?? '',
       at: ticket.created_at,
     },
-    ...thread.map((m) => ({
-      id: m.id,
-      author: m.author_name,
-      staff: !!m.is_staff,
-      body: m.body,
-      at: m.created_at,
-    })),
+    ...thread.map((m) => ({ id: m.id, author: m.author_name, staff: !!m.is_staff, body: m.body, at: m.created_at })),
   ];
+
+  const customFields = sortFields(fields.rows);
 
   return (
     <Layout>
       <div className="space-y-6">
         <Link to="/tickets" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="w-4 h-4 mr-1" />
-          All tickets
+          {text.back}
         </Link>
 
         <div className="flex justify-between items-start gap-4">
           <div>
-            <h1 className="text-2xl font-bold">{ticket.subject}</h1>
+            <h1 className="text-2xl font-heading">{ticket.subject}</h1>
             <p className="text-muted-foreground">
-              Ticket #{ticketNumber(ticket.id)} · Created on {formatDate(ticket.created_at)}
+              {text.number(ticketNumber(ticket.id))} · {text.createdOn(formatDate(ticket.created_at))}
               {ticket.department && <> · {ticket.department}</>}
               {ticket.requester_email && <> · {ticket.requester_email}</>}
             </p>
           </div>
           <div className="flex items-center space-x-2 shrink-0">
-            <span className={`px-3 py-1 rounded-full text-sm ${priorityClass(ticket.priority)}`}>
-              {ticket.priority}
-            </span>
-            <span className={`px-3 py-1 rounded-full text-sm ${statusClass(ticket.status)}`}>
-              {ticket.status}
-            </span>
+            <Badge className={priorityClass(ticket.priority)}>{priorityLabel(ticket.priority)}</Badge>
+            <Badge className={statusClass(ticket.status)}>{statusLabel(ticket.status)}</Badge>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <select
-            className="bg-muted rounded-lg px-3 py-2 text-sm"
+          <Select
+            className="w-auto px-3 py-2 text-sm"
             value={ticket.status}
             onChange={(e) => tickets.update(id, { status: e.target.value })}
           >
             {STATUSES.map((s) => (
-              <option key={s} value={s}>Status: {s}</option>
+              <option key={s.value} value={s.value}>
+                {text.statusPrefix}: {s.label}
+              </option>
             ))}
-          </select>
-          <select
-            className="bg-muted rounded-lg px-3 py-2 text-sm"
+          </Select>
+          <Select
+            className="w-auto px-3 py-2 text-sm"
             value={ticket.priority}
             onChange={(e) => tickets.update(id, { priority: e.target.value })}
           >
             {PRIORITIES.map((p) => (
-              <option key={p} value={p}>Priority: {p}</option>
+              <option key={p.value} value={p.value}>
+                {text.priorityPrefix}: {p.label}
+              </option>
             ))}
-          </select>
+          </Select>
           <Button variant="secondary" size="sm" className="flex items-center ml-auto" onClick={deleteTicket}>
             <Trash2 className="w-4 h-4 mr-2" />
-            Delete
+            {text.delete}
           </Button>
         </div>
 
-        {sortFields(fields.rows).length > 0 && (
+        {customFields.length > 0 && (
           <Card>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {sortFields(fields.rows).map((field) => {
+                {customFields.map((field) => {
                   const saved = ticket.custom_fields?.[field.id] ?? null;
                   const value = field.id in drafts ? drafts[field.id] : saved;
                   const persist = (next: string | number | null) => {
@@ -154,7 +155,7 @@ export function TicketDetails() {
                   };
                   return (
                     <div key={field.id}>
-                      <label className="block text-sm font-medium text-muted-foreground mb-2">{field.label}</label>
+                      <Label>{field.label}</Label>
                       <CustomFieldInput
                         field={field}
                         value={value}
@@ -186,15 +187,11 @@ export function TicketDetails() {
                     {initials(m.author)}
                   </div>
                   <div className="flex-1">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h3 className="font-medium">
-                          {m.author}
-                          {m.staff && <span className="ml-2 text-xs text-success">Staff</span>}
-                        </h3>
-                        <p className="text-sm text-muted-foreground">{timeAgo(m.at)}</p>
-                      </div>
-                    </div>
+                    <h3 className="font-medium">
+                      {m.author}
+                      {m.staff && <span className="ml-2 text-xs text-success">{text.staffTag}</span>}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">{timeAgo(m.at)}</p>
                     <p className="mt-2 whitespace-pre-wrap">{m.body}</p>
                   </div>
                 </div>
@@ -206,17 +203,11 @@ export function TicketDetails() {
         <Card>
           <CardContent>
             <form className="space-y-4" onSubmit={sendReply}>
-              <textarea
-                rows={4}
-                value={reply}
-                onChange={(e) => setReply(e.target.value)}
-                className="w-full bg-muted rounded-lg px-4 py-2.5 text-foreground placeholder-muted-foreground"
-                placeholder="Type your reply..."
-              />
+              <Textarea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} placeholder={text.replyHint} />
               <div className="flex justify-end items-center">
                 <Button size="sm" type="submit" className="flex items-center" disabled={sending || !reply.trim()}>
                   <Send className="w-4 h-4 mr-2" />
-                  {sending ? 'Sending…' : 'Send Reply'}
+                  {sending ? text.sending : text.sendReply}
                 </Button>
               </div>
             </form>

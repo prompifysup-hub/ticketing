@@ -8,6 +8,11 @@ import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import './theme.css';
 import './index.css';
+import { APP } from '@/config/app';
+
+// Browser tab: the business's app name and description (placeholders in src/config/app.ts).
+document.title = APP.name;
+document.querySelector('meta[name="description"]')?.setAttribute('content', APP.description);
 
 const root = document.getElementById('root');
 

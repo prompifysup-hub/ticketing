@@ -1,38 +1,57 @@
 /*
- * THEME — the whole look of the app lives here: colours, corner radius, font and shadows.
- * Every screen uses these through Tailwind classes (bg-background, bg-card, bg-muted, border-border,
- * text-foreground, text-muted-foreground, bg-primary, text-primary-foreground, bg-accent, text-success,
- * text-warning, text-destructive, rounded-lg, shadow-card, font-sans). Never write raw colours such as
- * bg-gray-800 or #1f2937 in components; add a variable here instead.
+ * THEME — the whole look of the app: colours, typography, spacing, shapes and shadows. These are
+ * the look placeholders; Prompify rewrites this file from the user's colour palette and chosen style.
  *
- * Prompify rewrites this file from the user's colour palette and chosen style. Colours are
- * space-separated RGB channels so Tailwind opacity works (bg-primary/15).
+ * Every screen uses them through Tailwind classes: bg-background, bg-card, bg-muted, bg-input,
+ * border-border, text-foreground, text-muted-foreground, bg-primary / text-primary-foreground,
+ * bg-accent / text-accent-foreground, text-success, text-warning, text-destructive, rounded-lg,
+ * shadow-card, font-sans, font-heading. Never write raw colours (bg-gray-800, #1f2937) in
+ * components; add a variable here instead. Colours are space-separated RGB channels so Tailwind
+ * opacity works (bg-primary/15).
  *
  * Default: the original Ticketfy dark look.
  */
 :root {
   color-scheme: dark;
 
+  /* Neutrals (the "white / grays / black" of the app) */
   --background: 17 24 39; /* page */
   --foreground: 243 244 246; /* main text */
   --card: 31 41 55; /* cards, header, sidebar */
-  --muted: 55 65 81; /* inputs, hover, active rows, neutral badges */
+  --muted: 55 65 81; /* hover, active rows, neutral badges */
   --muted-foreground: 156 163 175; /* secondary text, placeholders */
-  --border: 55 65 81;
-  --input: 55 65 81;
+  --border: 55 65 81; /* lines and card borders */
+  --input: 55 65 81; /* input, dropdown and text-area fill */
 
+  /* Brand (the wizard's palette) */
   --primary: 37 99 235; /* main buttons, links, active navigation */
   --primary-foreground: 255 255 255; /* text on primary */
-  --accent: 168 85 247; /* highlights, badges, notifications */
+  --accent: 168 85 247; /* highlights, badges, the customer's avatar */
   --accent-foreground: 255 255 255;
 
+  /* Meaning (keep them recognisable: green = good, amber = waiting, red = problem) */
   --success: 74 222 128;
   --warning: 250 204 21;
   --destructive: 239 68 68;
   --destructive-foreground: 255 255 255;
 
-  --radius: 0.5rem;
+  /* Typography */
   --font-sans: 'Inter', system-ui, sans-serif;
+  --font-size-base: 16px; /* everything scales with this: 15px = compact, 17px = spacious */
+  --heading-weight: 700; /* page and card titles */
+  --letter-spacing: normal;
+
+  /* Spacing */
+  --card-padding: 1rem; /* inside every card */
+  --control-padding-x: 1rem; /* inside inputs, dropdowns, text areas */
+  --control-padding-y: 0.625rem;
+
+  /* Shapes */
+  --radius: 0.5rem; /* cards, inputs, menus (rounded-lg) */
+  --radius-button: 0.5rem; /* buttons; 9999px = pill */
+  --radius-badge: 9999px; /* status / priority badges */
+
+  /* Depth */
   --shadow-card: none;
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
 }
