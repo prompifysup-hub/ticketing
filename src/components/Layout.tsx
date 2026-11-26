@@ -36,12 +36,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
-      <header className="fixed top-0 w-full bg-card border-b-1 border-border z-50">
+      <header className="fixed top-0 w-full bg-secondary text-secondary-foreground z-50">
         <div className="container mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <button
               onClick={() => setIsSidebarOpen((prev) => !prev)}
-              className="p-1.5 hover:bg-muted rounded-lg"
+              className="p-1.5 hover:bg-secondary-foreground/10 rounded-lg"
               title={isSidebarOpen ? TEXT.nav.collapse : TEXT.nav.expand}
             >
               <Menu className="w-5 h-5" />
@@ -50,7 +50,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center space-x-2 p-1.5">
-            <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm">
+            <div className="w-8 h-8 bg-accent text-accent-foreground rounded-full flex items-center justify-center text-sm">
               {initials(AGENT.name)}
             </div>
             <span className="text-sm">{AGENT.name}</span>
@@ -74,7 +74,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 to={item.href}
                 title={item.name}
                 className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                  isActive ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />

@@ -13,7 +13,9 @@ export function PortalLayout({ children }: { children: React.ReactNode }) {
     <Link
       to={to}
       className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-        pathname === to ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+        pathname === to
+          ? 'bg-accent text-accent-foreground'
+          : 'text-secondary-foreground/75 hover:text-secondary-foreground hover:bg-secondary-foreground/10'
       }`}
     >
       {label}
@@ -22,10 +24,10 @@ export function PortalLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="bg-card border-b-1 border-border">
+      <header className="bg-secondary text-secondary-foreground">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link to="/support" className="flex items-center space-x-2">
-            <LifeBuoy className="w-5 h-5 text-primary" />
+            <LifeBuoy className="w-5 h-5" />
             <span className="text-lg font-semibold">{APP.name}</span>
           </Link>
           <nav className="flex items-center space-x-1">

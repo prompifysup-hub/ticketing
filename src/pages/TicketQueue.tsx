@@ -70,7 +70,7 @@ export function TicketQueue() {
               onClick={() => setParams(tab.value ? { status: tab.value } : {})}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
                 status === tab.value
-                  ? 'bg-primary/15 text-primary'
+                  ? 'bg-accent text-accent-foreground'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
               }`}
             >

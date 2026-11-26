@@ -4,7 +4,7 @@
  *
  * Every screen uses them through Tailwind classes: bg-background, bg-card, bg-muted, bg-input,
  * border-border, text-foreground, text-muted-foreground, bg-primary / text-primary-foreground,
- * bg-accent / text-accent-foreground, text-success, text-warning, text-destructive, rounded-lg,
+ * bg-secondary / text-secondary-foreground, bg-accent / text-accent-foreground, text-accent-strong, text-success, text-warning, text-destructive, rounded-lg,
  * shadow-card, font-sans, font-heading. Never write raw colours (bg-gray-800, #1f2937) in
  * components; add a variable here instead. Colours are space-separated RGB channels so Tailwind
  * opacity works (bg-primary/15).
@@ -26,8 +26,11 @@
   /* Brand (the wizard's palette) */
   --primary: 37 99 235; /* main buttons, links, active navigation */
   --primary-foreground: 255 255 255; /* text on primary */
-  --accent: 168 85 247; /* highlights, badges, the customer's avatar */
+  --secondary: 31 41 55; /* the top header and the portal header (a band of the brand's second colour) */
+  --secondary-foreground: 243 244 246;
+  --accent: 168 85 247; /* active menu item and tabs, the agent's avatar, the customer's messages, "high" badges */
   --accent-foreground: 255 255 255;
+  --accent-strong: 168 85 247; /* accent as text or icons on cards */
 
   /* Meaning (keep them recognisable: green = good, amber = waiting, red = problem) */
   --success: 74 222 128;

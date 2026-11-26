@@ -36,7 +36,7 @@ export function Dashboard() {
     { title: text.total, value: inRange.length, icon: <TicketIcon className="w-6 h-6 text-primary" /> },
     { title: text.open, value: open, icon: <Inbox className="w-6 h-6 text-success" /> },
     { title: text.pending, value: pending, icon: <Clock className="w-6 h-6 text-warning" /> },
-    { title: text.resolutionRate, value: resolutionRate, icon: <CheckCircle className="w-6 h-6 text-accent" /> },
+    { title: text.resolutionRate, value: resolutionRate, icon: <CheckCircle className="w-6 h-6 text-accent-strong" /> },
   ];
 
   const ticketById = useMemo(() => Object.fromEntries(tickets.rows.map((t) => [t.id, t])), [tickets.rows]);

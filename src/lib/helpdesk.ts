@@ -11,7 +11,7 @@ const TONE_CLASSES: Record<Tone, string> = {
   warning: 'bg-warning/15 text-warning',
   destructive: 'bg-destructive/15 text-destructive',
   primary: 'bg-primary/15 text-primary',
-  accent: 'bg-accent/15 text-accent',
+  accent: 'bg-accent text-accent-foreground',
   muted: 'bg-muted text-foreground/80',
 };
 
