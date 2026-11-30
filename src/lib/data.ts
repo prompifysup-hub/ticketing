@@ -89,19 +89,37 @@ const demoDb = {
   },
 };
 
+/*
+ * The app must always open. If a table cannot be read from Prompify (not set up yet, network,
+ * expired token), the whole app switches to the demo data for this visit and keeps changes in
+ * memory, instead of showing empty pages.
+ */
+let offline = false;
+const live = () => isConnected() && !offline;
+
+async function listLiveOrDemo<T extends Row>(table: string): Promise<T[]> {
+  try {
+    return await request<T[]>(table, {}, '?limit=1000');
+  } catch (error) {
+    console.warn(`[helpdesk] Prompify table "${table}" could not be loaded, showing demo data instead:`, error);
+    offline = true;
+    return demoDb.list(table) as T[];
+  }
+}
+
 export const db = {
   list: async <T extends Row = Row>(table: string) =>
-    isConnected() ? request<T[]>(table, {}, '?limit=1000') : (demoDb.list(table) as T[]),
+    live() ? listLiveOrDemo<T>(table) : (demoDb.list(table) as T[]),
   create: async <T extends Row = Row>(table: string, values: Partial<T>) =>
-    isConnected()
+    live()
       ? request<T>(table, { method: 'POST', body: toBody(values) })
       : (demoDb.create(table, values) as T),
   update: async <T extends Row = Row>(table: string, id: string, values: Partial<T>) =>
-    isConnected()
+    live()
       ? request<T>(table, { method: 'PATCH', body: toBody(values) }, `?id=${encodeURIComponent(id)}`)
       : (demoDb.update(table, id, values) as T),
   remove: async (table: string, id: string) =>
-    isConnected()
+    live()
       ? request<{ deleted: boolean }>(table, { method: 'DELETE' }, `?id=${encodeURIComponent(id)}`)
       : demoDb.remove(table, id),
 };
