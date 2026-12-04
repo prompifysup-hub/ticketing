@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Field, Input, Textarea } from '@/components/ui/FormControls';
 import { DataNotice } from '@/components/DataNotice';
-import { useTable } from '@/lib/data';
+import { db } from '@/lib/data';
 import { formatDate, initials, statusClass, statusLabel, ticketNumber, timeAgo } from '@/lib/helpdesk';
 import { STATUS } from '@/config/app';
 import { TEXT } from '@/config/text';
@@ -15,35 +15,45 @@ import type { Message, Ticket } from '@/types';
 
 const text = TEXT.portal.check;
 
+const byDate = (a: Message, b: Message) => (a.created_at ?? '').localeCompare(b.created_at ?? '');
+
 /**
  * Public page: a customer finds their request by number + email, sees its status and the
  * conversation, and replies. Rule: a customer reply re-opens a pending or closed request.
+ *
+ * Privacy: this page is open to anyone, so it never loads the ticket list. It asks the server for
+ * the tickets of the email typed in (then matches the number) and for that one ticket's messages.
  */
 export function CheckRequest() {
   const [params] = useSearchParams();
-  const tickets = useTable<Ticket>('tickets');
-  const messages = useTable<Message>('ticket_messages');
   const [number, setNumber] = useState(params.get('number') ?? '');
   const [email, setEmail] = useState('');
-  const [foundId, setFoundId] = useState<string | null>(null);
+  const [ticket, setTicket] = useState<Ticket | null>(null);
+  const [thread, setThread] = useState<Message[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [reply, setReply] = useState('');
   const [sending, setSending] = useState(false);
 
-  const ticket = tickets.rows.find((t) => t.id === foundId);
-  const thread = messages.rows
-    .filter((m) => m.ticket_id === foundId)
-    .sort((a, b) => (a.created_at ?? '').localeCompare(b.created_at ?? ''));
-
-  function find(e: FormEvent) {
+  async function find(e: FormEvent) {
     e.preventDefault();
     const num = number.trim().replace(/^#/, '').toUpperCase();
     const mail = email.trim().toLowerCase();
-    const match = tickets.rows.find(
-      (t) => ticketNumber(t.id) === num && (t.requester_email ?? '').trim().toLowerCase() === mail,
-    );
-    setFoundId(match?.id ?? null);
-    setNotFound(!match);
+    setSearching(true);
+    setError(null);
+    try {
+      const mine = await db.find<Ticket>('tickets', { 'requester_email.ieq': mail });
+      const match = mine.find((t) => ticketNumber(t.id) === num) ?? null;
+      const messages = match ? await db.find<Message>('ticket_messages', { ticket_id: match.id }) : [];
+      setTicket(match);
+      setThread(messages.sort(byDate));
+      setNotFound(!match);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSearching(false);
+    }
   }
 
   async function sendReply(e: FormEvent) {
@@ -51,14 +61,15 @@ export function CheckRequest() {
     if (!ticket || !reply.trim()) return;
     setSending(true);
     try {
-      await messages.create({
+      const message = await db.create<Message>('ticket_messages', {
         ticket_id: ticket.id,
         author_name: ticket.requester_name || ticket.requester_email || text.anonymous,
         body: reply.trim(),
         is_staff: false,
       });
+      setThread((prev) => [...prev, message].sort(byDate));
       setReply('');
-      if (ticket.status !== STATUS.open) await tickets.update(ticket.id, { status: STATUS.open });
+      if (ticket.status !== STATUS.open) setTicket(await db.update<Ticket>('tickets', ticket.id, { status: STATUS.open }));
     } finally {
       setSending(false);
     }
@@ -71,7 +82,7 @@ export function CheckRequest() {
           <h1 className="text-2xl font-heading">{text.title}</h1>
           <p className="text-muted-foreground mt-1">{text.intro}</p>
         </div>
-        <DataNotice error={tickets.error} />
+        <DataNotice error={error} />
         <Card>
           <CardContent>
             <form className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 items-end" onSubmit={find}>
@@ -81,7 +92,7 @@ export function CheckRequest() {
               <Field label={text.email}>
                 <Input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </Field>
-              <Button type="submit" disabled={tickets.loading}>
+              <Button type="submit" disabled={searching}>
                 {text.find}
               </Button>
             </form>

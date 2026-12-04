@@ -107,9 +107,36 @@ async function listLiveOrDemo<T extends Row>(table: string): Promise<T[]> {
   }
 }
 
+/** Demo-side version of the server's filters: `col` exact, `col.ieq` case-insensitive. */
+function matchesFilters(row: Row, filters: Record<string, string>) {
+  return Object.entries(filters).every(([key, value]) => {
+    const insensitive = key.endsWith('.ieq');
+    const cell = String(row[insensitive ? key.slice(0, -4) : key] ?? '');
+    return insensitive ? cell.trim().toLowerCase() === value.trim().toLowerCase() : cell === value;
+  });
+}
+
 export const db = {
   list: async <T extends Row = Row>(table: string) =>
     live() ? listLiveOrDemo<T>(table) : (demoDb.list(table) as T[]),
+  /**
+   * Only the rows matching `filters` (e.g. `{ 'requester_email.ieq': email }`), filtered by the
+   * server. Use this on public pages: `list` downloads the whole table into the visitor's browser.
+   * Rows are checked here too, in case an older server ignores the filters.
+   */
+  find: async <T extends Row = Row>(table: string, filters: Record<string, string>) => {
+    if (live()) {
+      try {
+        const rows = await request<T[]>(table, {}, `?limit=200&${new URLSearchParams(filters)}`);
+        return rows.filter((row) => matchesFilters(row, filters));
+      } catch (error) {
+        console.warn(`[helpdesk] Prompify table "${table}" could not be searched, using demo data instead:`, error);
+        offline = true;
+      }
+    }
+
+    return demoDb.list(table).filter((row) => matchesFilters(row, filters)) as T[];
+  },
   create: async <T extends Row = Row>(table: string, values: Partial<T>) =>
     live()
       ? request<T>(table, { method: 'POST', body: toBody(values) })
